@@ -533,7 +533,7 @@
               );
           });
           return {
-            html: `<h2>Clip ${k + 1}: Your Rating</h2><p>Rate how much you agree with each statement about the clip you just watched.<br><small>1 = Strongly disagree · 4 = Neutral · 7 = Strongly agree</small></p>${items}
+            html: `<h2>Clip ${k + 1}: Your Rating</h2><p>Rate how much you agree with each statement about the clip you just watched.<br><small>1 = Strongly disagree | 2 = Disagree | 3 = Somewhat disagree | 4 = Neutral | 5 = Somewhat agree | 6 = Agree | 7 = Strongly agree</small></p>${items}
       ${likert(pre + "auth", "<b>“Reyal or Fakeh?”</b> How authentic do you think this video is?", 5, "1 = Definitely Fakeh / Manipulated", "5 = Definitely Reyal / Authentic")}
       ${block(
         pre + "pb",
