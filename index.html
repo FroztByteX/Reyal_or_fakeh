@@ -1,0 +1,894 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'unsafe-inline'; media-src https:; connect-src https://script.google.com https://*.googleusercontent.com; img-src data:"
+    />
+    <title>Reyal or Fakeh? – UM Deepfake Study</title>
+    <style>
+      :root {
+        --mar: #7a1f2b;
+        --gold: #c9a227;
+        --bg: #f6f3ee;
+        --card: #fff;
+        --tx: #22222a;
+        --mu: #62626e;
+        --ln: #e0dbd2;
+        --er: #b3261e;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--tx);
+        font:
+          16px/1.55 system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+      #wrap {
+        width: 100%;
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 12px;
+      }
+      h1,
+      h2 {
+        font-family: Georgia, "Times New Roman", serif;
+        color: var(--mar);
+        line-height: 1.25;
+        margin: 0.2em 0 0.5em;
+      }
+      h1 {
+        font-size: 1.5rem;
+      }
+      h2 {
+        font-size: 1.3rem;
+      }
+      header {
+        border-bottom: 3px solid var(--gold);
+        padding-bottom: 6px;
+        margin-bottom: 10px;
+      }
+      header small {
+        color: var(--mu);
+      }
+      #bar {
+        height: 8px;
+        background: var(--ln);
+        border-radius: 4px;
+        overflow: hidden;
+        margin: 10px 0 4px;
+      }
+      #bar i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: var(--mar);
+        transition: width 0.3s;
+      }
+      #lbl {
+        font-size: 0.8rem;
+        color: var(--mu);
+        margin-bottom: 10px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--ln);
+        border-radius: 8px;
+        padding: 20px;
+        width: 100%;
+      }
+      .q {
+        padding: 12px 10px;
+        margin: 0 -10px;
+        border-radius: 6px;
+      }
+      .q.err {
+        background: #fdecea;
+        outline: 1px solid var(--er);
+      }
+      .q > p,
+      .q > b {
+        margin: 0 0 8px;
+        display: block;
+      }
+      .opt {
+        display: block;
+        padding: 6px 0;
+        cursor: pointer;
+      }
+      .opt input {
+        margin-right: 8px;
+      }
+      .sc {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .sc label {
+        flex: 1 1 38px;
+        min-width: 38px;
+        text-align: center;
+        cursor: pointer;
+      }
+      .sc input {
+        position: absolute;
+        opacity: 0;
+      }
+      .sc span {
+        display: block;
+        padding: 8px 0;
+        border: 1px solid var(--ln);
+        border-radius: 6px;
+        background: #faf8f4;
+      }
+      .sc input:checked + span {
+        background: var(--mar);
+        color: #fff;
+        border-color: var(--mar);
+      }
+      .sc input:focus-visible + span {
+        outline: 2px solid var(--gold);
+        outline-offset: 1px;
+      }
+      .ends {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.78rem;
+        color: var(--mu);
+        margin-top: 3px;
+      }
+      input[type="text"],
+      input[type="number"],
+      input[type="password"] {
+        width: 100%;
+        max-width: 360px;
+        padding: 9px;
+        border: 1px solid var(--ln);
+        border-radius: 6px;
+        font: inherit;
+      }
+      button {
+        font: inherit;
+        padding: 10px 20px;
+        border-radius: 6px;
+        border: 1px solid var(--mar);
+        background: var(--mar);
+        color: #fff;
+        cursor: pointer;
+      }
+      button.sec {
+        background: #fff;
+        color: var(--mar);
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        margin-top: 18px;
+      }
+      .msg {
+        color: var(--er);
+        font-size: 0.9rem;
+        min-height: 1.2em;
+        margin-top: 8px;
+      }
+      .note {
+        background: #faf6e8;
+        border-left: 4px solid var(--gold);
+        padding: 10px 14px;
+        border-radius: 4px;
+        font-size: 0.92rem;
+      }
+      .vid {
+        background: #15151a;
+        border-radius: 8px;
+        aspect-ratio: 16/9;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ccc;
+        text-align: center;
+        overflow: hidden;
+      }
+      .vid video {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: contain;
+      }
+      .big {
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: var(--mar);
+      }
+      .hp {
+        position: absolute;
+        left: -9999px;
+        height: 0;
+        overflow: hidden;
+      }
+      footer {
+        margin-top: 16px;
+        font-size: 0.8rem;
+        text-align: right;
+      }
+      footer button {
+        all: unset;
+        color: var(--mu);
+        cursor: pointer;
+        text-decoration: underline;
+      }
+      @media (max-width: 480px) {
+        .card {
+          padding: 14px;
+        }
+        .sc {
+          gap: 3px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="wrap">
+      <header>
+        <h1>“Reyal or Fakeh?”</h1>
+        <small
+          >Awareness and Perception of Deepfake Technology Among First-Year BSIT
+          and BSCS Students · University of Mindanao</small
+        >
+      </header>
+      <div id="bar"><i></i></div>
+      <div id="lbl"></div>
+      <main id="app" class="card"></main>
+      <footer>
+        <button type="button" data-act="admin">Researcher</button>
+      </footer>
+      <section
+        id="admin"
+        class="card"
+        hidden
+        style="margin-top: 10px"
+      ></section>
+    </div>
+
+    <script>
+      (() => {
+        "use strict";
+
+        /* ============================== 1. CONFIGURATION ============================== */
+        const CONFIG = {
+          ENDPOINT: "https://script.google.com/a/macros/umindanao.edu.ph/s/AKfycbzSVMkrM06Hawcg0UJ3P-wruMoiYp_jULzFzjSroZkbMQpN0mXylkdl6pR4guSWnjOP_Q/exec",
+          CLIPS: { 
+            A: "https://froztbytex.github.io/Reyal_or_fakeh/clip_a.mp4", 
+            B: "https://froztbytex.github.io/Reyal_or_fakeh/clip_b.mp4" },
+          COUNTERBALANCE: false,
+          CLIP_SECONDS: 32,
+          SHEETJS:
+            "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js", // loaded only for researchers
+          FILENAME: "Reyal_Or_Fakeh_UM_Data.xlsx",
+        };
+
+        /* ============================== 2. INSTRUMENT ============================== */
+        const ITEMS = [
+          "The presented information seemed convincing.",
+          "The mouth movements of the person in the video did not completely match the sound.",
+          "The background in the video seemed irrelevant or out of place.",
+          "The presented information seemed plausible.",
+          "The voice of the person in the video sounded unnatural.",
+          "The voice of the person in the video sounded different than usual.",
+          "The audio quality of the video was low.",
+          "What was presented in the video was something I already knew to be true.",
+          "The video seemed to come from a verified source.",
+          "The facial features of the person in the video seemed to change during the video.",
+          "The gestures of the person in the video seemed unnatural.",
+          "The video quality was inconsistent throughout the video.",
+          "The person or organization in the video is well-known.",
+          "The face or parts of the face of the person in the video looked distorted.",
+          "The content of the video was consistent with my previous knowledge.",
+          "The source of the video seemed credible.",
+          "The mouth movements of the person in the video looked strange.",
+          "The information presented in the video seemed questionable.",
+          "The face or parts of the face of the person in the video looked blurry.",
+          "The content of the video was consistent with what the person or source has said or done in the past.",
+          "The source that posted or shared the video seemed reputable.",
+          "The presented information seemed credible.",
+        ];
+        const REVERSE = new Set([2, 3, 5, 6, 7, 10, 11, 12, 14, 17, 18, 19]); // scored as 8 - x
+        // Subscale grouping: VERIFY against Plohl et al. (2024) and edit if your copy of the paper differs.
+        const SUBS = {
+          audiovisual_quality: [2, 3, 5, 6, 7, 10, 11, 12, 14, 17, 19],
+          content_plausibility: [1, 4, 18, 22],
+          prior_knowledge: [8, 15, 20],
+          source_credibility: [9, 13, 16, 21],
+        };
+        const STEPS = [
+          "consent",
+          "audio",
+          "profile",
+          "video0",
+          "rate0",
+          "video1",
+          "rate1",
+          "submit",
+          "debrief",
+        ];
+        const rng = (n) => Array.from({ length: n }, (_, i) => i + 1);
+
+        /* ============================== 3. STATE (in memory only, nothing stored in the browser) ============================== */
+        const rand = (n) =>
+          Array.from(
+            crypto.getRandomValues(new Uint8Array(n)),
+            (b) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32],
+          ).join("");
+        const state = {
+          step: 0,
+          timer: null,
+          t0: Date.now(),
+          pid: "UM-" + rand(10),
+          order:
+            CONFIG.COUNTERBALANCE &&
+            crypto.getRandomValues(new Uint8Array(1))[0] % 2
+              ? ["B", "A"]
+              : ["A", "B"],
+          profile: {},
+          trials: [],
+          attn: null,
+          manip: null,
+          attempts: 0,
+          replays: [0, 0],
+        };
+
+        /* ============================== 4. HELPERS ============================== */
+        const $ = (s) => document.querySelector(s);
+        const app = $("#app");
+        const esc = (s) =>
+          String(s).replace(
+            /[&<>"']/g,
+            (c) =>
+              ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
+              })[c],
+          );
+        const val = (n) => {
+          const e = document.querySelector(`input[name="${n}"]:checked`);
+          return e ? e.value : null;
+        };
+        const setMsg = (t) => {
+          const m = $("#msg");
+          if (m) m.textContent = t;
+        };
+        const radios = (n, opts) =>
+          opts
+            .map(
+              ([v, t]) =>
+                `<label class="opt"><input type="radio" name="${n}" value="${esc(v)}">${t}</label>`,
+            )
+            .join("");
+        const likert = (n, text, k, lo, hi) =>
+          `<div class="q" data-n="${n}"><p>${text}</p><div class="sc">${rng(k)
+            .map(
+              (i) =>
+                `<label><input type="radio" name="${n}" value="${i}"><span>${i}</span></label>`,
+            )
+            .join(
+              "",
+            )}</div>${lo ? `<div class="ends"><span>${lo}</span><span>${hi}</span></div>` : ""}</div>`;
+        const block = (n, title, body) =>
+          `<div class="q" data-n="${n}"><b>${title}</b>${body}</div>`;
+        const nav = (back) =>
+          `<div id="msg" class="msg" role="alert"></div><div class="row">${back || "<span></span>"}<button type="button" data-act="next">Next</button></div>`;
+        const backBtn = `<button type="button" class="sec" data-act="back">Back</button>`;
+
+        function need(names) {
+          document
+            .querySelectorAll(".q.err")
+            .forEach((e) => e.classList.remove("err"));
+          let first = null;
+          names.forEach((n) => {
+            if (!val(n)) {
+              const q = document.querySelector(`.q[data-n="${n}"]`);
+              q.classList.add("err");
+              first = first || q;
+            }
+          });
+          if (first) {
+            first.scrollIntoView({ behavior: "smooth", block: "center" });
+            setMsg("Please answer the highlighted item(s).");
+            return false;
+          }
+          setMsg("");
+          return true;
+        }
+        function finish(title, text) {
+          clearInterval(state.timer);
+          $("#bar").hidden = true;
+          $("#lbl").textContent = "";
+          app.innerHTML = `<h2>${title}</h2><p>${text}</p>`;
+        }
+        function go(n) {
+          clearInterval(state.timer);
+          state.step = n;
+          const view = VIEWS[STEPS[n]]();
+          state.view = view;
+          app.innerHTML = view.html;
+          if (view.init) view.init();
+          $("#bar i").style.width = (n / (STEPS.length - 1)) * 100 + "%";
+          $("#lbl").textContent = `Step ${n + 1} of ${STEPS.length}`;
+          app.scrollIntoView();
+        }
+
+        /* ============================== 5. SERVER API ============================== */
+        async function api(body) {
+          const ctl = new AbortController(),
+            t = setTimeout(() => ctl.abort(), 20000);
+          try {
+            const r = await fetch(CONFIG.ENDPOINT, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify(body),
+              signal: ctl.signal,
+            });
+            return await r.json();
+          } finally {
+            clearTimeout(t);
+          }
+        }
+
+        /* ============================== 6. VIEWS ============================== */
+        const videoView = (k) => {
+          const clip = state.order[k],
+            src = CONFIG.CLIPS[clip];
+          let last = 0; // furthest point watched (used to block seeking)
+          return {
+            html: `<h2>Clip ${k + 1} of 2</h2><p>Watch the whole clip carefully with sound on. You cannot skip or rewind. The Next button unlocks after ${CONFIG.CLIP_SECONDS} seconds. After the clip ends you may replay it <b>once</b>.</p>
+      <div class="vid">${src ? `<video id="v" playsinline preload="auto" disablepictureinpicture controlslist="nodownload noplaybackrate" src="${esc(src)}"></video>` : `<div>[Placeholder: paste your .mp4 URL in CONFIG.CLIPS.${clip}]</div>`}</div>
+      <div class="row" style="justify-content:flex-start;align-items:center"><button type="button" id="pl" data-act="play">Play clip</button><button type="button" id="rp" class="sec" data-act="replay" hidden>Replay clip (1 left)</button><span class="big" id="cd"></span></div>
+      <div id="msg" class="msg" role="alert"></div><div class="row"><span></span><button type="button" id="nx" data-act="next" disabled>Next</button></div>`,
+            init() {
+              const v = $("#v");
+              if (!v) return;
+              v.addEventListener("ended", () => {
+                $("#rp").hidden = state.replays[k] > 0;
+              }); // offer replay only if unused
+              v.addEventListener("contextmenu", (e) => e.preventDefault());
+              v.addEventListener("timeupdate", () => {
+                if (!v.seeking && v.currentTime > last) last = v.currentTime;
+              });
+              v.addEventListener("seeking", () => {
+                if (Math.abs(v.currentTime - last) > 0.5) v.currentTime = last;
+              });
+              v.addEventListener("ratechange", () => {
+                v.playbackRate = 1;
+              });
+            },
+            play() {
+              $("#pl").disabled = true;
+              const v = $("#v");
+              if (v)
+                v.play().catch(() =>
+                  setMsg(
+                    "The video could not start. Continue and report it as a playback problem on the next page.",
+                  ),
+                );
+              let n = CONFIG.CLIP_SECONDS;
+              $("#cd").textContent = n + "s";
+              state.timer = setInterval(() => {
+                n--;
+                $("#cd").textContent = n > 0 ? n + "s" : "";
+                if (n <= 0) {
+                  clearInterval(state.timer);
+                  $("#nx").disabled = false;
+                }
+              }, 1000);
+            },
+            replay() {
+              const v = $("#v");
+              if (!v || state.replays[k]) return; // one replay only
+              state.replays[k] = 1;
+              $("#rp").hidden = true;
+              last = 0;
+              v.currentTime = 0; // reset guard first, then rewind
+              v.play().catch(() =>
+                setMsg(
+                  "The video could not restart. Continue and report it as a playback problem on the next page.",
+                ),
+              );
+            },
+            next() {
+              go(state.step + 1);
+            },
+          };
+        };
+
+        const rateView = (k) => {
+          const clip = state.order[k],
+            pre = clip + "_";
+          let items = "";
+          rng(22).forEach((i) => {
+            items += likert(pre + i, `<b>${i}.</b> ${ITEMS[i - 1]}`, 7);
+            if (k === 1 && i === 11)
+              items += likert(
+                "attn",
+                "<b>Attention check:</b> Please select <b>3 – Somewhat disagree</b> for this item.",
+                7,
+              );
+          });
+          return {
+            html: `<h2>Clip ${k + 1}: Your Rating</h2><p>Rate how much you agree with each statement about the clip you just watched.<br><small>1 = Strongly disagree · 4 = Neutral · 7 = Strongly agree</small></p>${items}
+      ${likert(pre + "auth", "<b>“Reyal or Fakeh?”</b> How authentic do you think this video is?", 5, "1 = Definitely Fakeh / Manipulated", "5 = Definitely Reyal / Authentic")}
+      ${block(
+        pre + "pb",
+        "Did you experience any playback problems (buffering, no sound, freezing) during this clip?",
+        radios(pre + "pb", [
+          ["Yes", "Yes"],
+          ["No", "No"],
+        ]),
+      )}${nav()}`,
+            next() {
+              const names = rng(22)
+                .map((i) => pre + i)
+                .concat(k === 1 ? ["attn"] : [], [pre + "auth", pre + "pb"]);
+              if (!need(names)) return;
+              state.trials[k] = {
+                clip,
+                items: rng(22).map((i) => +val(pre + i)),
+                auth: +val(pre + "auth"),
+                pb: val(pre + "pb"),
+                replayed: state.replays[k],
+              };
+              if (k === 1) state.attn = +val("attn");
+              go(state.step + 1);
+            },
+          };
+        };
+
+        const VIEWS = {
+          consent: () => ({
+            html: `<h2>Informed Consent</h2>
+      <p><b>Study:</b> “Reyal or Fakeh?”: Awareness and Perception of Deepfake Technology Among First-Year BSIT and BSCS Students at the University of Mindanao.</p>
+      <p>You will answer a short profile, watch two short video clips (about 30 seconds each; one may be digitally manipulated) and rate each using a questionnaire. Total time is about 15–20 minutes. Please use speakers or earphones. Participation is voluntary and you may withdraw at any time without penalty.</p>
+      <div class="note"><b>Data Privacy Notice (Republic Act No. 10173):</b> Your responses are collected for academic research at the University of Mindanao only. Any ID or email you provide is optional. Data are stored on a private research spreadsheet accessible only to the research team, kept confidential, and reported only in aggregate.</div>
+      ${block(
+        "consent",
+        "I have read the above, I am at least 18 years old (or have guardian consent), and I voluntarily agree to participate.",
+        radios("consent", [
+          ["yes", "Yes, I consent"],
+          ["no", "No, I do not consent"],
+        ]),
+      )}${nav()}`,
+            next() {
+              if (!need(["consent"])) return;
+              if (val("consent") === "no")
+                return finish(
+                  "Thank you",
+                  "You chose not to participate. No data were recorded. You may close this page.",
+                );
+              go(1);
+            },
+          }),
+          audio: () => ({
+            html: `<h2>Audio Check</h2><p>Put on earphones or turn up your speakers, then press the button to play a short sound.</p>
+      <button type="button" class="sec" data-act="play">Play test sound</button>
+      ${block(
+        "aud",
+        "Which sound did you hear?",
+        radios("aud", [
+          ["a", "A rising two-note chime"],
+          ["b", "A single low beep"],
+          ["c", "A dog barking"],
+          ["d", "I heard nothing"],
+        ]),
+      )}${nav(backBtn)}`,
+            play() {
+              try {
+                const c = new (
+                  window.AudioContext || window.webkitAudioContext
+                )();
+                [
+                  [660, 0],
+                  [880, 0.4],
+                ].forEach(([f, t]) => {
+                  const o = c.createOscillator(),
+                    a = c.createGain(),
+                    s = c.currentTime + t;
+                  o.type = "sine";
+                  o.frequency.value = f;
+                  o.connect(a);
+                  a.connect(c.destination);
+                  a.gain.setValueAtTime(0, s);
+                  a.gain.linearRampToValueAtTime(0.4, s + 0.03);
+                  a.gain.exponentialRampToValueAtTime(0.001, s + 0.7);
+                  o.start(s);
+                  o.stop(s + 0.75);
+                });
+              } catch (e) {
+                setMsg("Your browser could not play audio.");
+              }
+            },
+            next() {
+              if (!need(["aud"])) return;
+              if (val("aud") !== "a")
+                return setMsg(
+                  "That is not the sound played. Replay it and check your volume or headphones.",
+                );
+              go(2);
+            },
+          }),
+          profile: () => ({
+            html: `<h2>Respondent Profile &amp; Deepfake Awareness</h2>
+      <div class="q"><b>UM Student Email / ID (optional; or make up an anonymous code)</b><input type="text" id="sid" maxlength="60" autocomplete="off"></div>
+      ${block(
+        "prog",
+        "Program",
+        radios("prog", [
+          ["BSIT", "BSIT – Bachelor of Science in Information Technology"],
+          ["BSCS", "BSCS – Bachelor of Science in Computer Science"],
+        ]),
+      )}
+      ${block(
+        "fy",
+        "Are you currently a First-Year student?",
+        radios("fy", [
+          ["yes", "Yes"],
+          ["no", "No"],
+        ]),
+      )}
+      <div class="q" data-n="age"><b>Age</b><input type="number" id="age" min="10" max="99"></div>
+      ${block(
+        "gen",
+        "Gender",
+        radios(
+          "gen",
+          ["Male", "Female", "Non-binary", "Prefer not to say"].map((x) => [
+            x,
+            x,
+          ]),
+        ),
+      )}
+      ${likert("sm", "How often do you watch news or videos on social media?", 7, "1 = Never", "7 = Very frequently")}
+      ${likert("aw", "How aware of / familiar with deepfake technology were you before this study?", 7, "1 = Not at all", "7 = Extremely")}
+      ${nav(backBtn)}`,
+            next() {
+              if (!need(["prog", "fy", "gen", "sm", "aw"])) return;
+              if (val("fy") === "no")
+                return finish(
+                  "Thank you",
+                  "This study is only for first-year BSIT and BSCS students. No data were recorded.",
+                );
+              const age = +$("#age").value;
+              if (!(Number.isInteger(age) && age >= 10 && age <= 99)) {
+                $('.q[data-n="age"]').classList.add("err");
+                return setMsg("Please enter a valid age.");
+              }
+              state.profile = {
+                program: val("prog"),
+                studentId: $("#sid").value.trim(),
+                age,
+                gender: val("gen"),
+                sm: +val("sm"),
+                aw: +val("aw"),
+              };
+              go(3);
+            },
+          }),
+          video0: () => videoView(0),
+          video1: () => videoView(1),
+          rate0: () => rateView(0),
+          rate1: () => rateView(1),
+          submit: () => ({
+            html: `<h2>Submit Your Responses</h2><p>You have finished both clips. Choose <b>Submit</b> to send your responses to the research team, or <b>Withdraw</b> to leave without saving anything.</p>
+      <div class="hp" aria-hidden="true"><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
+      <div id="msg" class="msg" role="alert"></div>
+      <div class="row"><button type="button" class="sec" data-act="withdraw">Withdraw (save nothing)</button><button type="button" data-act="next">Submit my responses</button></div>`,
+            withdraw() {
+              finish(
+                "Withdrawn",
+                "Nothing was saved. Thank you for your time.",
+              );
+            },
+            async next() {
+              const btn = $('[data-act="next"]');
+              btn.disabled = true;
+              if (!CONFIG.ENDPOINT) {
+                state.manip = "A";
+                state.test = true;
+                return go(state.step + 1);
+              } // TEST MODE
+              setMsg("Saving…");
+              const p = state.profile;
+              try {
+                const r = await api({
+                  action: "submit",
+                  pid: state.pid,
+                  program: p.program,
+                  studentId: p.studentId,
+                  age: p.age,
+                  gender: p.gender,
+                  sm: p.sm,
+                  aw: p.aw,
+                  attn: state.attn,
+                  dur: Math.round((Date.now() - state.t0) / 1000),
+                  trials: state.trials,
+                  website: $("#website").value,
+                });
+                if (!r.ok) throw new Error("rejected");
+                state.manip = r.manipulated;
+                go(state.step + 1);
+              } catch (e) {
+                setMsg(
+                  "Could not save. Check your connection and press Submit again (your answers are still here).",
+                );
+                btn.disabled = false;
+              }
+            },
+          }),
+          debrief: () => {
+            const pos = state.order.indexOf(state.manip) + 1;
+            return {
+              html: `<h2>Debriefing</h2>${state.test ? '<div class="note">TEST MODE: nothing was saved. Set CONFIG.ENDPOINT to collect data.</div>' : ""}
+        <p>Thank you for taking part. Here is what the clips were:</p>
+        <div class="note"><p style="margin:0"><b>Clip ${pos}</b> was the <b>manipulated (deepfake)</b> video.<br><b>Clip ${3 - pos}</b> was the <b>authentic</b> video.</p></div>
+        <p>The study compares how people judge deepfake and real videos. Deepfakes can look and sound convincing, so check the source and look for audio-visual inconsistencies. This was not disclosed at the start to avoid biasing your ratings.</p>
+        <p>Your responses are already saved. If, after reading this, you do not want them used, you can withdraw them now.</p>
+        <label class="opt q" data-n="ack"><input type="checkbox" id="ack"> I have read the debriefing.</label>
+        <div id="msg" class="msg" role="alert"></div>
+        <div class="row"><button type="button" class="sec" data-act="withdraw">Withdraw my data</button><button type="button" data-act="next">Finish</button></div>`,
+              async withdraw() {
+                if (!$("#ack").checked) {
+                  $('.q[data-n="ack"]').classList.add("err");
+                  return setMsg(
+                    "Please confirm you read the debriefing first.",
+                  );
+                }
+                try {
+                  if (CONFIG.ENDPOINT)
+                    await api({ action: "withdraw", pid: state.pid });
+                  finish(
+                    "Data withdrawn",
+                    "Your responses were deleted. Thank you.",
+                  );
+                } catch (e) {
+                  setMsg("Could not reach the server. Try again.");
+                }
+              },
+              next() {
+                if (!$("#ack").checked) {
+                  $('.q[data-n="ack"]').classList.add("err");
+                  return setMsg("Please confirm you read the debriefing.");
+                }
+                finish(
+                  "Thank you!",
+                  "Your participation is complete. You may now close this page.",
+                );
+              },
+            };
+          },
+        };
+
+        /* ============================== 7. RESEARCHER EXPORT (password checked on the server) ============================== */
+        const Admin = {
+          open() {
+            const a = $("#admin");
+            a.hidden = !a.hidden;
+            if (a.hidden) return;
+            a.innerHTML = CONFIG.ENDPOINT
+              ? `<b>Researcher access</b><div style="margin:8px 0"><input type="password" id="pw" placeholder="Password" autocomplete="off"> <button type="button" data-act="export">Download .xlsx</button></div><div id="am" class="msg" role="alert"></div>`
+              : `<b>Researcher access</b><p>Not available in test mode. Set CONFIG.ENDPOINT first.</p>`;
+          },
+          say: (t) => {
+            $("#am").textContent = t;
+          },
+          loadSheetJS: () =>
+            window.XLSX
+              ? Promise.resolve()
+              : new Promise((ok, no) => {
+                  const s = document.createElement("script");
+                  s.src = CONFIG.SHEETJS;
+                  s.onload = ok;
+                  s.onerror = no;
+                  document.head.appendChild(s);
+                }),
+          scored(r, t) {
+            const adj = (i) =>
+              REVERSE.has(i) ? 8 - r[`${t}_pdtq_${i}`] : r[`${t}_pdtq_${i}`];
+            const mean = (a) =>
+                +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(3),
+              o = {};
+            for (const s in SUBS) o[`${t}_${s}`] = mean(SUBS[s].map(adj));
+            o[`${t}_total_mean`] = mean(rng(22).map(adj));
+            return o; // after reverse-coding, higher = more trustworthy
+          },
+          sheet(rows) {
+            const ws = XLSX.utils.json_to_sheet(rows);
+            ws["!cols"] = Object.keys(rows[0]).map((k) => ({
+              wch: Math.max(12, Math.min(28, k.length + 3)),
+            }));
+            ws["!autofilter"] = { ref: ws["!ref"] };
+            return ws;
+          },
+          async export() {
+            const pw = $("#pw").value;
+            $("#pw").value = "";
+            Admin.say("Checking…");
+            try {
+              const r = await api({ action: "export", password: pw });
+              if (!r.ok)
+                return Admin.say(
+                  r.error === "locked"
+                    ? "Too many attempts. Try again in 15 minutes."
+                    : "Wrong password.",
+                );
+              if (!r.rows.length) return Admin.say("No records yet.");
+              await Admin.loadSheetJS();
+              const scored = r.rows.map((x) =>
+                Object.assign(
+                  {
+                    participant_id: x.participant_id,
+                    timestamp: x.timestamp,
+                    program: x.program,
+                    order: x.order,
+                    attention_pass: x.attention_pass,
+                  },
+                  Admin.scored(x, "df"),
+                  Admin.scored(x, "real"),
+                ),
+              );
+              scored.forEach((s) => {
+                s.total_diff_real_minus_df = +(
+                  s.real_total_mean - s.df_total_mean
+                ).toFixed(3);
+              });
+              const wb = XLSX.utils.book_new();
+              XLSX.utils.book_append_sheet(
+                wb,
+                Admin.sheet(r.rows),
+                "Raw Responses",
+              );
+              XLSX.utils.book_append_sheet(
+                wb,
+                Admin.sheet(scored),
+                "Auto-Scored PDTQ",
+              );
+              XLSX.writeFile(wb, CONFIG.FILENAME);
+              Admin.say(`Downloaded ${r.rows.length} record(s).`);
+            } catch (e) {
+              Admin.say("Export failed. Check your connection.");
+            }
+          },
+        };
+
+        /* ============================== 8. EVENTS & START ============================== */
+        document.addEventListener("click", (e) => {
+          const b = e.target.closest("[data-act]");
+          if (!b) return;
+          const a = b.dataset.act;
+          if (a === "back") return go(state.step - 1);
+          if (a === "admin") return Admin.open();
+          if (a === "export") return Admin.export();
+          const v = state.view;
+          if (v && typeof v[a] === "function") v[a]();
+        });
+        go(0);
+      })();
+    </script>
+  </body>
+</html>
